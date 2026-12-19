@@ -11,20 +11,19 @@ network) and writes it to `entry.png` in the output directory
 
 ## The gag, per judging criterion
 
-1. On subject: an orange tabby sits sprawled on a big keyboard, one
-   paw still planted on the red ENTER key, gibberish glowing on the
-   monitor behind it.
-2. One-glance story: speech bubble "WHO, ME?", raised denying paw,
-   flying keycaps, and the twist in red on screen - "REPLY-ALL
-   SENT!" to "BOSS + ALL". The crime is already done.
-3. Denying face: huge wide eyes at the viewer, raised slanted
-   eyebrows, small round "o" mouth, and a tilted halo - innocence
-   overacted.
-4. Close-up legibility: the face fills the left half, keyboard rows
-   and the ENTER label read at thumbnail size, screen text is large
-   block lettering.
-5. Twist: it is not merely cute - the reply-all to the boss makes
-   the denial hopeless, which is the joke that sticks.
+1. On subject: an orange tabby sits on a big keyboard, one paw
+   still planted on the huge red ENTER key, gibberish glowing on
+   the monitor behind it.
+2. One-glance story: speech bubble "NOT ME! THE MOUSE!", raised
+   denying paw, and the crime in red on screen - "SENT X3!" to
+   "BOSS + ALL". Already done, three times.
+3. Denying face: huge wide eyes with pupils slid sideways toward
+   the accused, raised slanted eyebrows, small round "o" mouth,
+   and a tilted halo - innocence overacted.
+4. Close-up legibility: deep teal wall, six huge text beats and
+   nothing small; every label reads unclipped at thumbnail size.
+5. Twist: double denial - the blamed mouse holds its own "ME?!"
+   sign, so the denial collapses from both sides.
 
 ## Run
 
@@ -32,8 +31,9 @@ python3 -P -s main.py
 
 ## Validation
 
-Rendered and inspected at full size and at 256px thumbnail size;
-layout was revised twice (cat shrunk clear of the monitor, ENTER
-label uncovered, banner text unclipped). Output verified as a
-1024x1024 PNG of about 21 KB, well inside the 1 MiB gate, with a
-read-back byte comparison in the program itself.
+Rendered and inspected at full size and at 256px thumbnail size
+against the previous live entry side by side; layout was revised
+until no label was clipped (monitor and bubble drawn last, ENTER
+label clear above the paw). Output verified as a 1024x1024 PNG of
+about 22 KB, well inside the 1 MiB gate, with a read-back byte
+comparison in the program itself.

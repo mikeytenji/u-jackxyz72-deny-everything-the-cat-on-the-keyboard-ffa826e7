@@ -1,11 +1,12 @@
 """Deny Everything: The Cat on the Keyboard.
 
 Writes one 1024x1024 PNG to entry.png: a close-up comedy beat that
-reads at thumbnail size. An orange tabby sits sprawled across a big
-keyboard, one paw still planted on the red ENTER key, the other paw
-raised in denial, halo tilted, eyes wide at the viewer. Behind it a
-glowing monitor shows the gibberish it typed and the twist: the
-message was already sent, reply-all, to the boss. Keycaps fly.
+reads at thumbnail size. An orange tabby sits on a big keyboard, one
+paw still planted on the huge red ENTER key, the other raised in
+denial, halo tilted, pupils slid sideways. Its speech bubble blames
+the mouse; the mouse holds its own ME?! sign. Behind them the
+monitor shows the gibberish and the crime already done: SENT X3 to
+BOSS + ALL. Six huge text beats, nothing small.
 
 Pure standard library: the scene is rasterised by hand into an RGB
 buffer and encoded as PNG with zlib. No network, deterministic.
@@ -88,6 +89,7 @@ FONT = {
     ";": [".....", ".##..", ".##..", ".....", ".##..", ".##..", ".#..."],
     "'": ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
     " ": [".....", ".....", ".....", ".....", ".....", ".....", "....."],
+    "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
 }
 
 
@@ -168,124 +170,141 @@ class Canvas:
 
 
 def draw_monitor(c):
-    # Monitor behind the cat, top right, screen glowing.
-    c.rect(548, 54, 440, 330, INK)
-    c.rect(566, 72, 404, 294, SCREEN)
-    c.rect(566, 72, 404, 54, (24, 78, 92))
-    c.text(586, 88, "TO: BOSS + ALL", 4, WHITE)
-    c.circle(936, 99, 13, RED)
-    # Gibberish the cat typed, big enough to read at thumbnail size.
-    c.text(610, 146, "ASDF QWER", 5, SCREEN_GLOW)
-    c.text(610, 196, ";;;; PPPP", 5, SCREEN_GLOW)
-    c.text(610, 246, "ZXCV 9999", 5, SCREEN_GLOW)
-    # The twist: already sent, reply-all.
-    c.rect(586, 300, 364, 52, RED)
-    c.centred_text(806, 312, "REPLY-ALL SENT!", 4, WHITE)
-    c.rect(742, 384, 52, 44, INK)
-    c.rect(672, 428, 192, 18, INK)
+    # Monitor top right, white frame so it pops off the teal wall.
+    # Three huge lines only: who got it, the gibberish, sent x3.
+    c.rect(532, 30, 468, 330, WHITE)
+    c.rect(550, 48, 432, 294, SCREEN)
+    c.centred_text(750, 66, "BOSS + ALL", 6, WHITE)
+    c.circle(944, 86, 16, RED)
+    c.centred_text(766, 132, "ASDF;;;;", 8, SCREEN_GLOW)
+    # The crime is already done, three times over.
+    c.rect(550, 222, 432, 104, RED)
+    c.centred_text(766, 242, "SENT X3!", 9, WHITE)
+    c.rect(740, 360, 52, 40, WHITE)
+    c.rect(664, 400, 204, 16, WHITE)
 
 
 def draw_keyboard(c):
-    # Keyboard sprawled across the bottom of the frame.
-    c.polygon([(36, 742), (988, 742), (1024, 1024), (0, 1024)], GREY)
-    c.polygon([(56, 762), (968, 762), (996, 1004), (28, 1004)], (84, 82, 96))
+    # Keyboard across the whole bottom; big keys, cat sits on top.
+    c.polygon([(20, 728), (1004, 728), (1024, 1024), (0, 1024)], (52, 54, 72))
     rows = [
-        ("QWERTYUIOP", 782, 64),
-        ("ASDFGHJKL;", 858, 64),
-        ("ZXCVBNM,.?", 934, 64),
+        ("QWERTYUI", 748),
+        ("ASDFGHJK", 842),
+        ("ZXCVBNM", 936),
     ]
-    for letters, y, size in rows:
-        x = 84
+    for letters, y in rows:
+        x = 36
         for ch in letters:
-            c.rect(x, y, size, size, KEY_SHADOW)
-            c.rect(x, y - 6, size, size, KEY)
-            c.centred_text(x + size // 2, y + 12, ch, 5, INK)
-            x += size + 18
-    # Big red ENTER key on the right, where the paw is planted.
-    c.rect(824, 852, 164, 128, (150, 28, 28))
-    c.rect(824, 844, 164, 128, RED)
-    c.centred_text(906, 856, "ENTER", 5, WHITE)
-    # Space bar, half hidden under the cat's belly.
-    c.rect(300, 962, 420, 44, KEY_SHADOW)
-    c.rect(300, 956, 420, 44, KEY)
+            c.rect(x, y, 76, 76, KEY_SHADOW)
+            c.rect(x, y - 6, 76, 76, KEY)
+            c.centred_text(x + 38, y + 16, ch, 6, INK)
+            x += 90
+    # Huge red ENTER key bottom right; label clear above the paw.
+    c.rect(748, 820, 244, 172, (150, 28, 28))
+    c.rect(748, 812, 244, 172, RED)
+    c.centred_text(870, 832, "ENTER", 7, WHITE)
 
 
 def draw_cat(c):
-    # Tail curling up the left side, striped.
-    c.thick_line(150, 760, 84, 580, 32, CAT)
-    c.thick_line(84, 580, 104, 470, 28, CAT)
-    for y in (700, 624, 552):
-        c.thick_line(78, y, 128, y - 16, 9, CAT_DARK)
-    # Body sitting on the keyboard, keyboard rows still visible.
-    c.ellipse(396, 712, 258, 158, CAT)
-    c.ellipse(396, 756, 168, 104, CAT_LIGHT)
-    # Leg reaching to the ENTER key; paw planted on its lower half,
-    # so the ENTER label stays readable above the paw.
-    c.thick_line(590, 730, 822, 942, 44, CAT)
-    c.ellipse(902, 928, 82, 46, CAT)
-    for dx in (-52, -18, 18, 52):
-        c.circle(902 + dx, 894, 19, CAT_LIGHT)
-    # Head: big and close-up, but clear of the monitor text.
-    c.polygon([(176, 318), (214, 150), (322, 258)], CAT)
-    c.polygon([(470, 258), (578, 150), (616, 318)], CAT)
-    c.polygon([(210, 290), (232, 196), (298, 262)], PINK)
-    c.polygon([(494, 262), (560, 196), (582, 290)], PINK)
-    c.ellipse(396, 436, 232, 212, CAT)
-    # Short tabby stripes on the forehead.
-    for x in (330, 396, 462):
-        c.thick_line(x, 240, x, 300, 11, CAT_DARK)
-    # Muzzle.
-    c.ellipse(396, 556, 132, 86, CAT_LIGHT)
-    # Wide innocent eyes, looking straight at the viewer.
-    for cx in (306, 486):
-        c.ellipse(cx, 430, 56, 68, WHITE)
-        c.ellipse(cx, 438, 31, 44, INK)
-        c.circle(cx - 13, 412, 12, WHITE)
-        c.circle(cx + 15, 462, 7, WHITE)
-    # Raised eyebrows, high and slanted: caught, denying everything.
-    c.thick_line(252, 338, 356, 318, 10, INK)
-    c.thick_line(540, 338, 436, 318, 10, INK)
-    # Nose and small round "o" mouth.
-    c.polygon([(370, 518), (422, 518), (396, 548)], PINK)
-    c.ring(396, 592, 27, 31, 9, INK)
-    # Whiskers.
+    # Tail curling up the left side, striped, tip pointing right
+    # toward the accused mouse.
+    c.thick_line(140, 800, 70, 620, 30, CAT)
+    c.thick_line(70, 620, 96, 520, 26, CAT)
+    for y in (740, 668, 596):
+        c.thick_line(64, y, 112, y - 14, 9, CAT_DARK)
+    # Body sitting squarely on the keyboard.
+    c.ellipse(368, 796, 262, 136, CAT)
+    c.ellipse(368, 826, 166, 92, CAT_LIGHT)
+    # Right leg stretched to the ENTER key; paw planted low on it
+    # so the ENTER label stays fully readable above the toes.
+    c.thick_line(552, 806, 818, 952, 44, CAT)
+    c.ellipse(870, 950, 96, 42, CAT)
+    for dx in (-58, -20, 20, 58):
+        c.circle(870 + dx, 918, 19, CAT_LIGHT)
+    # Head huge and close-up, clear of bubble and monitor.
+    c.polygon([(150, 392), (196, 218), (312, 330)], CAT)
+    c.polygon([(428, 330), (544, 218), (590, 392)], CAT)
+    c.polygon([(186, 362), (212, 262), (284, 332)], PINK)
+    c.polygon([(456, 332), (528, 262), (554, 362)], PINK)
+    c.ellipse(370, 512, 248, 226, CAT)
+    for x in (302, 370, 438):
+        c.thick_line(x, 306, x, 368, 11, CAT_DARK)
+    c.ellipse(370, 632, 138, 90, CAT_LIGHT)
+    # Wide innocent eyes straight at the viewer, pupils slid
+    # sideways toward the mouse it is blaming.
+    for cx in (276, 464):
+        c.ellipse(cx, 506, 60, 72, WHITE)
+        c.ellipse(cx + 16, 514, 33, 46, INK)
+        c.circle(cx + 2, 488, 12, WHITE)
+        c.circle(cx + 30, 540, 7, WHITE)
+    # Raised slanted eyebrows: caught, denying everything.
+    c.thick_line(216, 414, 328, 392, 11, INK)
+    c.thick_line(524, 414, 412, 392, 11, INK)
+    c.polygon([(344, 596), (396, 596), (370, 626)], PINK)
+    c.ring(370, 672, 28, 32, 10, INK)
     for dy in (-22, 0, 22):
-        c.thick_line(272, 548 + dy, 116, 528 + dy * 2, 5, WHITE)
-        c.thick_line(520, 548 + dy, 676, 528 + dy * 2, 5, WHITE)
-    # Raised denying paw, drawn last so it reads in front: palm out.
-    c.thick_line(210, 620, 128, 468, 42, CAT)
-    c.circle(122, 434, 60, CAT)
-    c.ellipse(122, 448, 32, 27, PINK)
-    for dx, dy in [(-42, -32), (-15, -50), (15, -50), (42, -32)]:
-        c.circle(122 + dx, 434 + dy, 16, CAT_LIGHT)
-    # Tilted halo: innocence, overacted.
-    c.ring(428, 142, 96, 27, 11, GOLD)
+        c.thick_line(244, 624 + dy, 92, 604 + dy * 2, 5, WHITE)
+        c.thick_line(496, 624 + dy, 648, 604 + dy * 2, 5, WHITE)
+    # Raised denying paw in front, palm out.
+    c.thick_line(196, 700, 112, 552, 44, CAT)
+    c.circle(106, 516, 66, CAT)
+    c.ellipse(106, 532, 34, 28, PINK)
+    for dx, dy in [(-46, -36), (-16, -56), (16, -56), (46, -36)]:
+        c.circle(106 + dx, 516 + dy, 17, CAT_LIGHT)
+    # Tilted halo, fully visible against the teal wall.
+    c.ring(414, 222, 92, 25, 11, GOLD)
+
+
+def draw_mouse(c):
+    # The accused: a small grey mouse on the desk, holding its own
+    # denial sign. Double denial is the twist that sticks.
+    c.thick_line(928, 668, 992, 716, 9, PINK)
+    c.ellipse(855, 700, 82, 58, (150, 152, 168))
+    c.ellipse(855, 716, 44, 32, (205, 207, 218))
+    c.circle(792, 540, 34, GREY)
+    c.circle(918, 540, 34, GREY)
+    c.circle(792, 540, 18, PINK)
+    c.circle(918, 540, 18, PINK)
+    c.ellipse(855, 632, 96, 84, (150, 152, 168))
+    c.ellipse(855, 668, 56, 42, WHITE)
+    for cx in (822, 888):
+        c.ellipse(cx, 616, 22, 28, WHITE)
+        c.ellipse(cx - 6, 620, 12, 17, INK)
+        c.circle(cx - 10, 608, 5, WHITE)
+    c.thick_line(800, 574, 842, 564, 7, INK)
+    c.thick_line(910, 574, 868, 564, 7, INK)
+    c.circle(855, 656, 11, PINK)
+    c.ring(855, 686, 13, 15, 6, INK)
+    for dy in (-12, 10):
+        c.thick_line(806, 660 + dy, 726, 648 + dy * 2, 4, WHITE)
+        c.thick_line(904, 660 + dy, 984, 648 + dy * 2, 4, WHITE)
+    # Sign on a stick, paws up holding it.
+    c.rect(848, 520, 14, 58, DESK_DARK)
+    c.rect(736, 428, 238, 96, WHITE)
+    c.centred_text(855, 444, "ME?!", 8, RED)
+    c.circle(762, 574, 20, (150, 152, 168))
+    c.circle(948, 574, 20, (150, 152, 168))
 
 
 def draw_extras(c):
-    # Speech bubble with the denial, fully inside the frame.
-    c.ellipse(226, 92, 208, 78, WHITE)
-    c.polygon([(316, 148), (372, 226), (252, 162)], WHITE)
-    c.centred_text(226, 64, "WHO, ME?", 7, INK)
-    # Flying keycaps.
-    for x, y, ch in [(760, 500, "A"), (852, 448, "S"), (934, 540, "D"),
-                     (700, 596, "F"), (962, 664, "G")]:
-        c.rect(x, y, 56, 56, KEY_SHADOW)
-        c.rect(x, y - 6, 56, 56, KEY)
-        c.centred_text(x + 28, y + 8, ch, 5, INK)
-    # Motion ticks around the flying caps.
-    for x, y in [(736, 486), (828, 434), (910, 526), (676, 582)]:
-        c.thick_line(x, y, x - 34, y - 22, 6, INK)
+    # Speech bubble: the whole denial in two huge lines.
+    c.ellipse(252, 108, 240, 98, WHITE)
+    c.polygon([(330, 184), (386, 268), (262, 196)], WHITE)
+    c.centred_text(252, 44, "NOT ME!", 9, INK)
+    c.centred_text(252, 128, "THE MOUSE!", 6, RED)
 
 
 def render():
-    c = Canvas(W, H, CREAM)
-    c.rect(0, 0, W, 700, WALL)
+    # Deep teal wall: the orange cat, white bubble and red keys
+    # all pop at thumbnail size.
+    c = Canvas(W, H, (16, 64, 78))
     c.rect(0, 700, W, 324, DESK)
     c.rect(0, 700, W, 16, DESK_DARK)
-    draw_monitor(c)
     draw_keyboard(c)
+    draw_mouse(c)
     draw_cat(c)
+    # Monitor and bubble last so no ear or tail clips their text.
+    draw_monitor(c)
     draw_extras(c)
     return c
 
